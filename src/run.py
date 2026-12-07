@@ -1,4 +1,4 @@
-# Runs audio/video -> transcript -> notes -> Markdown, saving to output/ and results/.
+# Runs audio/video -> transcript -> notes -> Markdown + Word, saving to output/ and results/.
 # e.g.: python -m src.run user/meetings/input/Quarterly-Service-Review.mp3
 import json
 import sys
@@ -8,7 +8,7 @@ from datetime import datetime
 from pathlib import Path
 
 from src.extract import extract_notes
-from src.generate import record_to_markdown
+from src.generate import render_docx, render_markdown
 from src.media import check_duration, is_video, to_audio
 from src.metadata import build_info, probe_media
 from src.schema import MeetingRecord
@@ -54,7 +54,8 @@ def run(
     (output_dir / "meeting.json").write_text(record.model_dump_json(indent=2))
 
     final = results_dir / "notes.md"
-    final.write_text(record_to_markdown(record))
+    final.write_text(render_markdown(record))
+    (results_dir / "notes.docx").write_bytes(render_docx(record))
     return final
 
 

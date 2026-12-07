@@ -6,7 +6,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from src.generate import details_rows
+from src.generate import details_rows, render_docx
 from src.schema import MeetingNotes, MeetingRecord
 from src.transcribe import SUPPORTED_EXTENSIONS, VIDEO_EXTENSIONS
 from webapp.service import generate_notes
@@ -64,9 +64,13 @@ def _details_table(record: MeetingRecord) -> str:
 
 def _render_notes(name: str, markdown: str, record: MeetingRecord) -> None:
     notes = record.notes
-    head, dl = st.columns([3, 1], vertical_alignment="bottom")
+    head, dl_md, dl_docx = st.columns([2, 1, 1], vertical_alignment="bottom")
     head.subheader(record.info.meeting_title or notes.title)
-    dl.download_button("⬇ Download", markdown, file_name=f"{name}-notes.md", mime="text/markdown", use_container_width=True)
+    dl_md.download_button("⬇ Markdown", markdown, file_name=f"{name}-notes.md", mime="text/markdown", use_container_width=True)
+    dl_docx.download_button(
+        "⬇ Word", render_docx(record), file_name=f"{name}-notes.docx", use_container_width=True,
+        mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    )
 
     m1, m2, m3 = st.columns(3)
     m1.metric("Action items", len(notes.action_items))
@@ -114,7 +118,7 @@ def main() -> None:
             icon = "🎬" if Path(upload.name).suffix.lower() in VIDEO_EXTENSIONS else "🎧"
             info.markdown(f"{icon} **{escape(upload.name)}** · {_size(upload.size)}")
         else:
-            info.caption("A 30-min recording takes a few minutes to process.")
+            info.caption("Long recordings take a few minutes to process.")
         clicked = action.button("Generate notes", type="primary", disabled=not upload, use_container_width=True)
         with st.expander("Meeting details (optional)"):
             title = st.text_input("Title", placeholder="Leave blank to use the generated title")

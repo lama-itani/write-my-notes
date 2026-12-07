@@ -3,7 +3,7 @@ import unittest
 
 from datetime import datetime, timezone
 
-from src.generate import notes_to_markdown, record_to_markdown
+from src.generate import notes_to_markdown, render_markdown
 from src.schema import ActionItem, Decision, MeetingInfo, MeetingNotes, MeetingRecord, OpenQuestion
 
 
@@ -61,7 +61,7 @@ def make_record(**info_kw):
 
 class TestRecordMarkdown(unittest.TestCase):
     def test_details_block_with_date_source(self):
-        md = record_to_markdown(make_record(
+        md = render_markdown(make_record(
             meeting_start=datetime(2026, 12, 7, 13, 30, tzinfo=timezone.utc), meeting_start_source="file_metadata"))
         self.assertTrue(md.startswith("# Weekly\n"))
         self.assertIn("| Meeting date | 2026-12-07 14:30 (file metadata) |", md)
@@ -73,7 +73,7 @@ class TestRecordMarkdown(unittest.TestCase):
         self.assertLess(md.index("| Detail"), md.index("## Summary"))
 
     def test_not_specified_and_title_override(self):
-        md = record_to_markdown(make_record(meeting_title="My title"))
+        md = render_markdown(make_record(meeting_title="My title"))
         self.assertIn("| Meeting date | Not specified |", md)
         self.assertIn("# My title", md)
         self.assertIn("| Title | My title |", md)

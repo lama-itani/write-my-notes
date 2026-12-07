@@ -21,7 +21,7 @@ user/meetings/
   gold/<name>.json gold key for scoring
 ```
 Run (venv `demo-notes`): `python -m src.run user/meetings/input/<name>.mp3`
-Tests: `python -m unittest tests.test_transcribe tests.test_extract tests.test_generate tests.test_run tests.test_service tests.test_metadata tests.test_media` (67 passing)
+Tests: `python -m unittest tests.test_transcribe tests.test_extract tests.test_generate tests.test_run tests.test_service tests.test_metadata tests.test_media tests.test_templates` (75 passing)
 `.env`: `MISTRAL_API_KEY`, `MISTRAL_CHAT_MODEL` (optional `MISTRAL_BASE_URL`, `MISTRAL_STT_MODEL`).
 
 ## Status
@@ -33,9 +33,11 @@ Tests: `python -m unittest tests.test_transcribe tests.test_extract tests.test_g
 | Markdown | src/generate.py | Done; open questions show their quote |
 | Runner | src/run.py | Done; run end to end on 30-min and 57-min samples. v2: probes original file, writes meeting.json, rejects > 60 min |
 | Meeting info (v2 P1) | src/metadata.py, src/schema.py, src/generate.py | Done: details block (title, date + source, duration, generated, file, models); validated on Cloudera |
+| Templates + Word (v2 P5) | templates/, src/generate.py, scripts/build_notes_template.py | Done locally: Markdown via notes.md.j2 + config.toml; Word via docxtpl from the Cloudera template (templates/notes.docx); not yet opened in Word / validated on Cloudera |
 | Video input (v2 P2) | src/media.py, src/transcribe.py | Done locally: .mp4/.mov/.mkv/.webm -> mono 16 kHz FLAC via imageio-ffmpeg; not yet validated on Cloudera |
 
 ## Known
+- Word template: `templates/Cloudera_template.docx` is the original layout; `python -m scripts.build_notes_template` regenerates `templates/notes.docx` (tags) from it. Fields with no data (location, facilitator, note taker, absent, agenda, key discussion points, status, next meeting) are dropped, not invented. Section order in Word is set in the .docx; config.toml only hides/shows sections there.
 - Video: audio extracted to FLAC (~130 MB/hour; Opus would be ~10x smaller but needs libopus in the Linux ffmpeg build, unconfirmed). Recordings > 60 min are rejected; no chunking. Uploads up to 2000 MB (`.streamlit/config.toml`).
 - Structured output via `response_format` JSON schema over REST.
 - Voxtral limits: 60 min, 500 MB, 65k-token context. 57-min file is near the cap; chunking needed beyond 60 min.

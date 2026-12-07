@@ -53,6 +53,7 @@ class TestRun(unittest.TestCase):
         self.assertEqual(record.info.duration_seconds, 120.0)
         self.assertEqual(record.info.source_file, "Weekly-Sync.mp3")
         self.assertIn("| Meeting date | 2026-12-07 09:00 (entered by user) |", final.read_text())
+        self.assertTrue((self.meetings / "results" / "Weekly-Sync" / "notes.docx").read_bytes().startswith(b"PK"))
 
     def test_video_is_extracted_then_transcribed_but_probed_and_named_from_original(self):
         steps = []

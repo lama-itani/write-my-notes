@@ -1,0 +1,57 @@
+{#- Markdown notes. Context: see src/generate.py:_context. -#}
+# {{ title }}
+
+{% if details %}
+| Detail | Value |
+|---|---|
+{% for key, value in details %}
+| {{ key }} | {{ value | cell }} |
+{% endfor %}
+
+{% endif %}
+{% for key in sections %}
+## {{ labels[key] }}
+{% if key == "summary" %}
+{{ summary }}
+{% elif key == "action_items" %}
+{% if action_items %}
+| Task | Owner | Due |
+|---|---|---|
+{% for a in action_items %}
+| {{ a.task | cell }} | {{ a.owner | cell }} | {{ a.due | cell }} |
+{% endfor %}
+{% if show_evidence %}
+
+Evidence:
+{% for a in action_items %}
+- {{ a.task }}: "{{ a.quote }}"
+{% endfor %}
+{% endif %}
+{% else %}
+{{ none_text }}
+{% endif %}
+{% elif key == "decisions" %}
+{% for d in decisions %}
+- {{ d.text }}
+{% if show_evidence %}
+  - Evidence: "{{ d.quote }}"
+{% endif %}
+{% else %}
+{{ none_text }}
+{% endfor %}
+{% elif key == "open_questions" %}
+{% for q in open_questions %}
+- {{ q.text }}
+{% if show_evidence %}
+  - Evidence: "{{ q.quote }}"
+{% endif %}
+{% else %}
+{{ none_text }}
+{% endfor %}
+{% endif %}
+
+{% endfor %}
+{% if footer %}
+---
+_{{ footer }}_
+{% endif %}

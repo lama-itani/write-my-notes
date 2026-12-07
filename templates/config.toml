@@ -1,0 +1,17 @@
+# Output template settings. Word layout/logo/footer live in notes.docx itself.
+company_name = "Cloudera"
+
+# Quote from the transcript under each item (the product's trust feature).
+show_evidence = true
+
+# Markdown sections: order and visibility. Word: show/hide only (order is set in notes.docx).
+sections = ["summary", "action_items", "decisions", "open_questions"]
+
+# Optional line appended to the Markdown notes (empty = none).
+confidentiality_footer = ""
+
+[labels]
+summary = "Summary"
+action_items = "Action items"
+decisions = "Decisions"
+open_questions = "Open questions"

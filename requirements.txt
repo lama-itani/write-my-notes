@@ -10,3 +10,7 @@ streamlit==1.68.0
 # media metadata, timezones
 imageio-ffmpeg==0.8.2
 tzdata==2026.6
+
+# templates, Word export
+jinja2==3.1.6
+docxtpl==0.20.2
