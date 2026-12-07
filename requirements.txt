@@ -1,11 +1,8 @@
 # gate test, transcription
-requests
-python-dotenv
-jsonschema
-dotenv
+requests==2.34.2
+python-dotenv==1.2.4
+jsonschema==4.26.0
 
-# notes, exports, UI
-pydantic
-python-pptx
-python-docx
-streamlit
+# notes, UI
+pydantic==2.14.4
+streamlit==1.68.0
