@@ -6,9 +6,12 @@ from pathlib import Path
 from unittest.mock import patch
 
 from src.run import run
-from src.schema import MeetingNotes
+from datetime import datetime
+
+from src.schema import MeetingNotes, MeetingRecord
 
 NOTES = MeetingNotes(title="Weekly Sync", summary="Short summary.")
+PROBE = {"duration_seconds": 120.0, "creation_time": None}
 
 
 class TestRun(unittest.TestCase):
@@ -19,6 +22,9 @@ class TestRun(unittest.TestCase):
         patcher = patch("src.run.MEETINGS", self.meetings)
         patcher.start()
         self.addCleanup(patcher.stop)
+        probe = patch("src.run.probe_media", return_value=PROBE)
+        probe.start()
+        self.addCleanup(probe.stop)
 
     def test_writes_output_and_results_per_meeting(self):
         with patch("src.run.transcribe_raw", return_value={"text": "the transcript"}) as mock_t, \
@@ -33,6 +39,20 @@ class TestRun(unittest.TestCase):
         self.assertEqual(MeetingNotes.model_validate_json((output / "notes.json").read_text()), NOTES)
         self.assertEqual(final, self.meetings / "results" / "Weekly-Sync" / "notes.md")
         self.assertIn("# Weekly Sync", final.read_text())
+
+    def test_writes_meeting_json_and_details_block(self):
+        with patch("src.run.transcribe_raw", return_value={"text": "t"}), \
+                patch("src.run.extract_notes", return_value=NOTES):
+            final = run("a/Weekly-Sync.mp3", meeting_title="Board", meeting_start=datetime(2026, 12, 7, 9, 0))
+
+        record = MeetingRecord.model_validate_json((self.meetings / "output" / "Weekly-Sync" / "meeting.json").read_text())
+        self.assertEqual(record.notes, NOTES)
+        self.assertEqual(record.attendees, [])
+        self.assertEqual(record.info.meeting_title, "Board")
+        self.assertEqual(record.info.meeting_start_source, "user")
+        self.assertEqual(record.info.duration_seconds, 120.0)
+        self.assertEqual(record.info.source_file, "Weekly-Sync.mp3")
+        self.assertIn("| Meeting date | 2026-12-07 09:00 (entered by user) |", final.read_text())
 
     def test_reports_each_step(self):
         steps = []

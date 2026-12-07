@@ -6,3 +6,7 @@ jsonschema==4.26.0
 # notes, UI
 pydantic==2.14.4
 streamlit==1.68.0
+
+# media metadata, timezones
+imageio-ffmpeg==0.8.2
+tzdata==2026.6

@@ -1,4 +1,7 @@
 # Defines the structured meeting-notes model used for extraction and rendering.
+from datetime import datetime
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 
@@ -39,3 +42,29 @@ class VerifyResult(BaseModel):
     action_items: list[ItemVerdict] = []
     decisions: list[ItemVerdict] = []
     open_questions: list[ItemVerdict] = []
+
+
+class Attendee(BaseModel):
+    name: str
+    email: str | None = None
+    speaker_label: str | None = None
+    joined: bool | None = None
+
+
+class MeetingInfo(BaseModel):
+    # Built by the pipeline, never by the LLM.
+    meeting_title: str | None = None
+    meeting_start: datetime | None = None
+    meeting_start_source: Literal["file_metadata", "filename", "user", "teams"] | None = None
+    duration_seconds: float | None = None
+    generated_at: datetime
+    source_file: str
+    stt_model: str
+    chat_model: str
+    transcript_source: Literal["mistral_stt", "teams_vtt"] = "mistral_stt"
+
+
+class MeetingRecord(BaseModel):
+    info: MeetingInfo
+    attendees: list[Attendee] = []
+    notes: MeetingNotes

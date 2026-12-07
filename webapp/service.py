@@ -3,14 +3,20 @@ from collections.abc import Callable
 from pathlib import Path
 
 from src import run as pipeline
-from src.schema import MeetingNotes
+from datetime import datetime
+
+from src.schema import MeetingRecord
 from src.transcribe import SUPPORTED_EXTENSIONS
 
 
 def generate_notes(
-    filename: str, data: bytes, on_step: Callable[[str], None] | None = None
-) -> tuple[str, str, MeetingNotes]:
-    """Return (name, notes_markdown, structured_notes) for an uploaded recording."""
+    filename: str,
+    data: bytes,
+    on_step: Callable[[str], None] | None = None,
+    meeting_title: str | None = None,
+    meeting_start: datetime | None = None,
+) -> tuple[str, str, MeetingRecord]:
+    """Return (name, notes_markdown, meeting_record) for an uploaded recording."""
     upload = Path(Path(filename).name)
     suffix = upload.suffix.lower()
     if suffix not in SUPPORTED_EXTENSIONS:
@@ -20,6 +26,8 @@ def generate_notes(
     input_dir.mkdir(parents=True, exist_ok=True)
     audio = input_dir / f"{name}{suffix}"
     audio.write_bytes(data)
-    markdown = pipeline.run(str(audio), on_step=on_step).read_text()
-    notes_json = pipeline.MEETINGS / "output" / name / "notes.json"
-    return name, markdown, MeetingNotes.model_validate_json(notes_json.read_text())
+    markdown = pipeline.run(
+        str(audio), on_step=on_step, meeting_title=meeting_title, meeting_start=meeting_start
+    ).read_text()
+    meeting_json = pipeline.MEETINGS / "output" / name / "meeting.json"
+    return name, markdown, MeetingRecord.model_validate_json(meeting_json.read_text())

@@ -2,17 +2,26 @@
 # e.g.: python -m src.run user/meetings/input/Quarterly-Service-Review.mp3
 import json
 import sys
+import os
 from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path
 
 from src.extract import extract_notes
-from src.generate import notes_to_markdown
-from src.transcribe import format_segments, transcribe_raw
+from src.generate import record_to_markdown
+from src.metadata import build_info, probe_media
+from src.schema import MeetingRecord
+from src.transcribe import STT_MODEL, format_segments, transcribe_raw
 
 MEETINGS = Path("user/meetings")
 
 
-def run(audio_path: str, on_step: Callable[[str], None] | None = None) -> Path:
+def run(
+    audio_path: str,
+    on_step: Callable[[str], None] | None = None,
+    meeting_title: str | None = None,
+    meeting_start: datetime | None = None,
+) -> Path:
     """Run the pipeline. on_step(label) is called as each stage starts (used for UI progress)."""
     step = on_step or (lambda _label: None)
     name = Path(audio_path).stem
@@ -20,6 +29,8 @@ def run(audio_path: str, on_step: Callable[[str], None] | None = None) -> Path:
     results_dir = MEETINGS / "results" / name  # final notes
     output_dir.mkdir(parents=True, exist_ok=True)
     results_dir.mkdir(parents=True, exist_ok=True)
+
+    probe = probe_media(audio_path)  # duration + creation date, read from the original file
 
     step("Transcribing audio")
     raw = transcribe_raw(audio_path)
@@ -31,8 +42,14 @@ def run(audio_path: str, on_step: Callable[[str], None] | None = None) -> Path:
     notes = extract_notes(transcript)
     (output_dir / "notes.json").write_text(notes.model_dump_json(indent=2))
 
+    info = build_info(
+        audio_path, probe, raw, STT_MODEL, os.getenv("MISTRAL_CHAT_MODEL", ""), meeting_title, meeting_start
+    )
+    record = MeetingRecord(info=info, notes=notes)
+    (output_dir / "meeting.json").write_text(record.model_dump_json(indent=2))
+
     final = results_dir / "notes.md"
-    final.write_text(notes_to_markdown(notes))
+    final.write_text(record_to_markdown(record))
     return final
 
 

@@ -1,10 +1,12 @@
 # Streamlit UI: upload a recording -> generate notes -> show + download.
 import time
+from datetime import datetime
 from html import escape
 
 import streamlit as st
 
-from src.schema import MeetingNotes
+from src.generate import details_rows
+from src.schema import MeetingRecord
 from src.transcribe import SUPPORTED_EXTENSIONS
 from webapp.service import generate_notes
 
@@ -34,6 +36,11 @@ def _duration(seconds: float) -> str:
     return f"{m} min {s} s" if m else f"{s} s"
 
 
+def _combine(day, clock) -> datetime | None:
+    # Naive datetime; the pipeline reads it as NOTES_TIMEZONE local time.
+    return datetime.combine(day, clock or datetime.min.time()) if day else None
+
+
 def _action_items_table(notes: MeetingNotes) -> str:
     rows = []
     for a in notes.action_items:
@@ -49,9 +56,15 @@ def _quoted_list(items: list[tuple[str, str]]) -> None:
         st.markdown(f'**{escape(text)}**<div class="quote">“{escape(quote)}”</div>', unsafe_allow_html=True)
 
 
-def _render_notes(name: str, markdown: str, notes: MeetingNotes) -> None:
+def _details_table(record: MeetingRecord) -> str:
+    rows = "".join(f"<tr><td style=\"width:30%;color:#78716C\">{escape(k)}</td><td>{escape(v)}</td></tr>" for k, v in details_rows(record))
+    return f'<table class="items">{rows}</table>'
+
+
+def _render_notes(name: str, markdown: str, record: MeetingRecord) -> None:
+    notes = record.notes
     head, dl = st.columns([3, 1], vertical_alignment="bottom")
-    head.subheader(notes.title)
+    head.subheader(record.info.meeting_title or notes.title)
     dl.download_button("⬇ Download", markdown, file_name=f"{name}-notes.md", mime="text/markdown", use_container_width=True)
 
     m1, m2, m3 = st.columns(3)
@@ -61,6 +74,8 @@ def _render_notes(name: str, markdown: str, notes: MeetingNotes) -> None:
 
     notes_tab, md_tab = st.tabs(["Notes", "Markdown"])
     with notes_tab:
+        st.markdown(_details_table(record), unsafe_allow_html=True)
+        st.write("")
         st.markdown("##### Summary")
         st.write(notes.summary)
 
@@ -99,6 +114,11 @@ def main() -> None:
         else:
             info.caption("A 30-min recording takes a few minutes to process.")
         clicked = action.button("Generate notes", type="primary", disabled=not upload, use_container_width=True)
+        with st.expander("Meeting details (optional)"):
+            title = st.text_input("Title", placeholder="Leave blank to use the generated title")
+            d_col, t_col = st.columns(2)
+            day = d_col.date_input("Date", value=None, help="Blank = detect from file metadata or filename")
+            clock = t_col.time_input("Time", value=None)
 
     if upload and clicked:
         st.session_state.pop("result", None)
@@ -106,7 +126,10 @@ def main() -> None:
         start = time.perf_counter()
         with st.status("Working on your notes…", expanded=True) as status:
             try:
-                st.session_state["result"] = generate_notes(upload.name, upload.getvalue(), on_step=st.write)
+                st.session_state["result"] = generate_notes(
+                    upload.name, upload.getvalue(), on_step=st.write,
+                    meeting_title=title, meeting_start=_combine(day, clock),
+                )
             except Exception as exc:
                 status.update(label=f"Failed: {exc}", state="error", expanded=True)
             else:

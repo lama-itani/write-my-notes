@@ -4,10 +4,17 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from src.schema import MeetingNotes
+from datetime import datetime, timezone
+
+from src.schema import MeetingInfo, MeetingNotes, MeetingRecord
 from webapp.service import generate_notes
 
 NOTES = MeetingNotes(title="Weekly Sync", summary="Short summary.")
+RECORD = MeetingRecord(
+    info=MeetingInfo(generated_at=datetime(2026, 12, 7, tzinfo=timezone.utc), source_file="Weekly-Sync.mp3",
+                     stt_model="stt", chat_model="chat"),
+    notes=NOTES,
+)
 
 
 class TestGenerateNotes(unittest.TestCase):
@@ -17,23 +24,26 @@ class TestGenerateNotes(unittest.TestCase):
             notes_md = meetings / "results" / "Weekly-Sync" / "notes.md"
             notes_md.parent.mkdir(parents=True)
             notes_md.write_text("# Weekly Sync")
-            notes_json = meetings / "output" / "Weekly-Sync" / "notes.json"
-            notes_json.parent.mkdir(parents=True)
-            notes_json.write_text(NOTES.model_dump_json())
+            meeting_json = meetings / "output" / "Weekly-Sync" / "meeting.json"
+            meeting_json.parent.mkdir(parents=True)
+            meeting_json.write_text(RECORD.model_dump_json())
             with patch("src.run.MEETINGS", meetings), \
                     patch("src.run.run", return_value=notes_md) as mock_run:
-                name, markdown, notes = generate_notes("../evil/Weekly-Sync.mp3", b"audio")
+                name, markdown, record = generate_notes(
+                    "../evil/Weekly-Sync.mp3", b"audio", meeting_title="T", meeting_start=datetime(2026, 12, 7))
 
             saved = meetings / "input" / "Weekly-Sync.mp3"
             self.assertEqual(saved.read_bytes(), b"audio")
-            mock_run.assert_called_once_with(str(saved), on_step=None)
-            self.assertEqual((name, markdown, notes), ("Weekly-Sync", "# Weekly Sync", NOTES))
+            mock_run.assert_called_once_with(
+                str(saved), on_step=None, meeting_title="T", meeting_start=datetime(2026, 12, 7))
+            self.assertEqual((name, markdown, record), ("Weekly-Sync", "# Weekly Sync", RECORD))
 
     def test_keeps_supported_extension(self):
         with tempfile.TemporaryDirectory() as tmp, patch("src.run.MEETINGS", Path(tmp)), \
                 patch("src.run.run", side_effect=RuntimeError("stop")) as mock_run, self.assertRaises(RuntimeError):
             generate_notes("call.M4A", b"audio")
-        mock_run.assert_called_once_with(str(Path(tmp) / "input" / "call.m4a"), on_step=None)
+        mock_run.assert_called_once_with(
+            str(Path(tmp) / "input" / "call.m4a"), on_step=None, meeting_title=None, meeting_start=None)
 
     def test_rejects_unsupported_extension(self):
         with patch("src.run.run") as mock_run, self.assertRaises(ValueError):
