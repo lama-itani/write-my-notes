@@ -1,0 +1,11 @@
+# gate test, transcription
+requests
+python-dotenv
+jsonschema
+dotenv
+
+# notes, exports, UI
+pydantic
+python-pptx
+python-docx
+streamlit

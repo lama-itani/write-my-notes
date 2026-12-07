@@ -1,0 +1,105 @@
+{
+  "meeting": "real-audio",
+  "status": "Reviewed",
+  "speaker_hints": {
+    "speaker_5": "Pierre-Yves (inferred)",
+    "speaker_1": "presenter, Augustin (inferred)"
+  },
+  "glossary": ["Cloudera AI", "Solr", "NameNode", "Agentic AI", "Mosaïque"],
+  "action_items_required": [
+    {
+      "id": "A1",
+      "task": "Send questions or context to Pierre-Yves before the Mistral discussion",
+      "owner": null,
+      "due_date": "lundi soir",
+      "evidence": "56:03 speaker_10: \"vous avez jusqu'à lundi, lundi soir idéalement, pour envoyer vos questions ou vos éléments de contexte à Pierre-Yves\""
+    },
+    {
+      "id": "A2",
+      "task": "Share the slides",
+      "owner": "speaker_1",
+      "due_date": null,
+      "evidence": "57:02 speaker_1: \"il faut que je fasse du tri, parce qu'il faut que je fasse des slides et tout, mais oui\""
+    },
+    {
+      "id": "A3",
+      "task": "Discuss scope, Mosaïque and go/no-go with Mathieu",
+      "owner": "speaker_5",
+      "due_date": "lundi",
+      "due_date_alternatives": ["mardi"],
+      "evidence": "55:06 speaker_5: \"Moi, je vois Mathieu, je l'accueille à Madrid lundi, je reparlerai avec lui\""
+    }
+  ],
+  "action_items_optional": [
+    {
+      "id": "O1",
+      "task": "Revisit the project on legal limits for the knowledge base",
+      "owner": "speaker_1",
+      "due_date": null,
+      "evidence": "11:12 speaker_1: \"il faut que je replonge dans le projet\""
+    },
+    {
+      "id": "O2",
+      "task": "Come back to speaker_10 after talking to Mathieu and Mouna",
+      "owner": "speaker_2",
+      "due_date": null,
+      "evidence": "52:42 speaker_10: \"revenez vers nous, peut-être\" (hedged)"
+    }
+  ],
+  "must_not_extract": [
+    {
+      "id": "N1",
+      "what": "Spark History Server + Live Metastore feasibility as a task",
+      "why": "speaker_2's idea, not a commitment",
+      "evidence": "30:16"
+    },
+    {
+      "id": "N2",
+      "what": "Define scope / run a workshop as an assigned task",
+      "why": "proposal by speaker_10; no owner, no date, Mathieu and Mouna must be involved first",
+      "evidence": "50:55"
+    },
+    {
+      "id": "N3",
+      "what": "Implement a POC themselves",
+      "why": "conditional (\"on pourrait essayer\")",
+      "evidence": "43:20"
+    }
+  ],
+  "decisions_expected": [],
+  "decisions_note": "No firm decision. Any extracted decision is flagged for review.",
+  "open_questions_required": [
+    {
+      "id": "Q1",
+      "question": "Workshop date not set",
+      "evidence": "50:55 speaker_10: \"définir une date qui peut être intéressante pour cet atelier\""
+    },
+    {
+      "id": "Q2",
+      "question": "Will Mosaïque take part; who decides go/no-go",
+      "evidence": "49:08 speaker_5; 49:55 speaker_2: \"Je ne sais pas\""
+    },
+    {
+      "id": "Q3",
+      "question": "Can the knowledge base be shared as a service",
+      "evidence": "12:04 speaker_4; 12:18 speaker_1: \"ça c'est la chose à discuter\""
+    }
+  ],
+  "open_questions_optional": [
+    {
+      "id": "Q4",
+      "question": "Technical prerequisites to run Cloudera AI internally (OpenShift, DNS wildcards)",
+      "evidence": "41:07"
+    }
+  ],
+  "open_questions_should_drop": [
+    {
+      "what": "Keeping the knowledge base updated",
+      "why": "answered at 14:59"
+    },
+    {
+      "what": "Log volume vs compute cost",
+      "why": "a concern, not a question"
+    }
+  ]
+}
