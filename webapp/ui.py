@@ -6,7 +6,7 @@ from html import escape
 import streamlit as st
 
 from src.generate import details_rows
-from src.schema import MeetingRecord
+from src.schema import MeetingNotes, MeetingRecord
 from src.transcribe import SUPPORTED_EXTENSIONS
 from webapp.service import generate_notes
 
