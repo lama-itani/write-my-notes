@@ -34,6 +34,13 @@ class TestRun(unittest.TestCase):
         self.assertEqual(final, self.meetings / "results" / "Weekly-Sync" / "notes.md")
         self.assertIn("# Weekly Sync", final.read_text())
 
+    def test_reports_each_step(self):
+        steps = []
+        with patch("src.run.transcribe_raw", return_value={"text": "t"}), \
+                patch("src.run.extract_notes", return_value=NOTES):
+            run("Weekly-Sync.mp3", on_step=steps.append)
+        self.assertEqual(steps, ["Transcribing audio", "Extracting and verifying notes"])
+
     def test_transcription_failure_writes_no_files(self):
         with patch("src.run.transcribe_raw", side_effect=RuntimeError("boom")), \
                 patch("src.run.extract_notes") as mock_e, self.assertRaises(RuntimeError):

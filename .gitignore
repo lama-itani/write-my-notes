@@ -24,6 +24,7 @@ env/
 .claude/settings.local.json
 
 # User media and generated data 
+user/meetings/gold
 user/meetings/input/
 user/meetings/output/
 user/meetings/results/
