@@ -7,3 +7,5 @@ font = "sans serif"
 baseRadius = "0.6rem"
 [client]
 toolbarMode = "minimal"
+[server]
+maxUploadSize = 2000  # MB; the 200 MB default is too small for video

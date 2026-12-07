@@ -16,6 +16,10 @@ BASE_URL = os.getenv("MISTRAL_BASE_URL", "https://api.mistral.ai/v1").strip().rs
 MISTRAL_API_URL = f"{BASE_URL}/audio/transcriptions"
 STT_MODEL = os.getenv("MISTRAL_STT_MODEL", "voxtral-mini-transcribe-2602").strip()
 SUPPORTED_EXTENSIONS = {'.mp3', '.wav', '.ogg', '.m4a', '.flac'}
+VIDEO_EXTENSIONS = {'.mp4', '.mov', '.mkv', '.webm'}  # audio is extracted before transcription
+MIME_TYPES = {
+    '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.m4a': 'audio/mp4', '.flac': 'audio/flac',
+}
 
 def transcribe_raw(file_path: str) -> dict:
     start_time = time.time()
@@ -37,7 +41,7 @@ def transcribe_raw(file_path: str) -> dict:
     for attempt in range(max_retries):
         try:
             with open(file_path, "rb") as f:
-                files = {"file": (os.path.basename(file_path), f, "audio/mpeg")}
+                files = {"file": (os.path.basename(file_path), f, MIME_TYPES[path.suffix.lower()])}
                 data = {"model": STT_MODEL, "diarize": "true", "timestamp_granularities": "segment"}
                 response = requests.post(MISTRAL_API_URL, headers=headers, files=files, data=data, timeout=120)
                 if not response.ok:

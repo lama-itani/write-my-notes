@@ -59,6 +59,23 @@ class TestTranscribe(unittest.TestCase):
         )
         self.assertEqual(kwargs["headers"], {"Authorization": "Bearer test_key"})
 
+    def test_sends_mime_type_for_extension(self):
+        for ext, mime in {".mp3": "audio/mpeg", ".flac": "audio/flac", ".ogg": "audio/ogg", ".m4a": "audio/mp4"}.items():
+            path = os.path.join(os.path.dirname(self.audio_path), f"clip{ext}")
+            with open(path, "wb") as f:
+                f.write(b"x")
+            with patch("src.transcribe.requests.post") as mock_post:
+                mock_post.return_value = make_response(200, {"text": "t"})
+                transcribe_raw(path)
+            self.assertEqual(mock_post.call_args.kwargs["files"]["file"][2], mime, ext)
+
+    def test_video_is_not_sent_directly(self):
+        path = os.path.join(os.path.dirname(self.audio_path), "clip.mp4")
+        with open(path, "wb") as f:
+            f.write(b"x")
+        with self.assertRaises(ValueError):
+            transcribe_raw(path)
+
     def test_clean_text_strips_timestamp_dump(self):
         dump = "Avant. [PRINT_WORDLEVEL_TIME]<00:00.0> Épargne,</00:00.5>\n<00:00.6> une</00:00.8>\n<00:00.8> question.</00:01.2> Après."
 

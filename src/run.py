@@ -1,4 +1,4 @@
-# Runs audio -> transcript -> notes -> Markdown, saving to output/ and results/.
+# Runs audio/video -> transcript -> notes -> Markdown, saving to output/ and results/.
 # e.g.: python -m src.run user/meetings/input/Quarterly-Service-Review.mp3
 import json
 import sys
@@ -9,6 +9,7 @@ from pathlib import Path
 
 from src.extract import extract_notes
 from src.generate import record_to_markdown
+from src.media import check_duration, is_video, to_audio
 from src.metadata import build_info, probe_media
 from src.schema import MeetingRecord
 from src.transcribe import STT_MODEL, format_segments, transcribe_raw
@@ -25,15 +26,19 @@ def run(
     """Run the pipeline. on_step(label) is called as each stage starts (used for UI progress)."""
     step = on_step or (lambda _label: None)
     name = Path(audio_path).stem
+    probe = probe_media(audio_path)  # duration + creation date, read from the original file
+    check_duration(probe["duration_seconds"])
     output_dir = MEETINGS / "output" / name  # intermediate files
     results_dir = MEETINGS / "results" / name  # final notes
     output_dir.mkdir(parents=True, exist_ok=True)
     results_dir.mkdir(parents=True, exist_ok=True)
 
-    probe = probe_media(audio_path)  # duration + creation date, read from the original file
+    if is_video(audio_path):
+        step("Extracting audio")
+    to_transcribe = to_audio(audio_path)
 
     step("Transcribing audio")
-    raw = transcribe_raw(audio_path)
+    raw = transcribe_raw(str(to_transcribe))
     (output_dir / "transcription.json").write_text(json.dumps(raw, indent=2, ensure_ascii=False))
     transcript = format_segments(raw)
     (output_dir / "transcript.txt").write_text(transcript)

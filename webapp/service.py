@@ -6,7 +6,7 @@ from src import run as pipeline
 from datetime import datetime
 
 from src.schema import MeetingRecord
-from src.transcribe import SUPPORTED_EXTENSIONS
+from src.transcribe import SUPPORTED_EXTENSIONS, VIDEO_EXTENSIONS
 
 
 def generate_notes(
@@ -19,7 +19,7 @@ def generate_notes(
     """Return (name, notes_markdown, meeting_record) for an uploaded recording."""
     upload = Path(Path(filename).name)
     suffix = upload.suffix.lower()
-    if suffix not in SUPPORTED_EXTENSIONS:
+    if suffix not in SUPPORTED_EXTENSIONS | VIDEO_EXTENSIONS:
         raise ValueError(f"Unsupported file format: {suffix or '(none)'}")
     name = upload.stem
     input_dir = pipeline.MEETINGS / "input"

@@ -54,6 +54,30 @@ class TestRun(unittest.TestCase):
         self.assertEqual(record.info.source_file, "Weekly-Sync.mp3")
         self.assertIn("| Meeting date | 2026-12-07 09:00 (entered by user) |", final.read_text())
 
+    def test_video_is_extracted_then_transcribed_but_probed_and_named_from_original(self):
+        steps = []
+        extracted = Path("in/Call-audio.flac")
+        with patch("src.run.to_audio", return_value=extracted) as mock_a, \
+                patch("src.run.transcribe_raw", return_value={"text": "t"}) as mock_t, \
+                patch("src.run.extract_notes", return_value=NOTES):
+            run("in/Call.mp4", on_step=steps.append)
+
+        mock_a.assert_called_once_with("in/Call.mp4")
+        mock_t.assert_called_once_with(str(extracted))
+        self.assertEqual(steps, ["Extracting audio", "Transcribing audio", "Extracting and verifying notes"])
+        record = MeetingRecord.model_validate_json((self.meetings / "output" / "Call" / "meeting.json").read_text())
+        self.assertEqual(record.info.source_file, "Call.mp4")
+
+    def test_over_60_minutes_fails_before_any_work(self):
+        with patch("src.run.probe_media", return_value={"duration_seconds": 4000.0, "creation_time": None}), \
+                patch("src.run.to_audio") as mock_a, patch("src.run.transcribe_raw") as mock_t, \
+                self.assertRaisesRegex(ValueError, "over 60 minutes"):
+            run("in/Long.mp4")
+
+        mock_a.assert_not_called()
+        mock_t.assert_not_called()
+        self.assertEqual(list(self.meetings.rglob("*.*")), [])
+
     def test_reports_each_step(self):
         steps = []
         with patch("src.run.transcribe_raw", return_value={"text": "t"}), \

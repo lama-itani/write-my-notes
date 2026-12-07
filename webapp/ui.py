@@ -2,15 +2,16 @@
 import time
 from datetime import datetime
 from html import escape
+from pathlib import Path
 
 import streamlit as st
 
 from src.generate import details_rows
 from src.schema import MeetingNotes, MeetingRecord
-from src.transcribe import SUPPORTED_EXTENSIONS
+from src.transcribe import SUPPORTED_EXTENSIONS, VIDEO_EXTENSIONS
 from webapp.service import generate_notes
 
-UPLOAD_TYPES = sorted(ext.lstrip(".") for ext in SUPPORTED_EXTENSIONS)
+UPLOAD_TYPES = sorted(ext.lstrip(".") for ext in SUPPORTED_EXTENSIONS | VIDEO_EXTENSIONS)
 
 CSS = """<style>
 .block-container{padding-top:3rem;max-width:760px}
@@ -110,7 +111,8 @@ def main() -> None:
         upload = st.file_uploader("Meeting recording", type=UPLOAD_TYPES, label_visibility="collapsed")
         info, action = st.columns([3, 1], vertical_alignment="center")
         if upload:
-            info.markdown(f"🎧 **{escape(upload.name)}** · {_size(upload.size)}")
+            icon = "🎬" if Path(upload.name).suffix.lower() in VIDEO_EXTENSIONS else "🎧"
+            info.markdown(f"{icon} **{escape(upload.name)}** · {_size(upload.size)}")
         else:
             info.caption("A 30-min recording takes a few minutes to process.")
         clicked = action.button("Generate notes", type="primary", disabled=not upload, use_container_width=True)

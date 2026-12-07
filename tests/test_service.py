@@ -45,9 +45,16 @@ class TestGenerateNotes(unittest.TestCase):
         mock_run.assert_called_once_with(
             str(Path(tmp) / "input" / "call.m4a"), on_step=None, meeting_title=None, meeting_start=None)
 
+    def test_accepts_video_extensions(self):
+        for ext in (".mp4", ".mov", ".mkv", ".webm"):
+            with tempfile.TemporaryDirectory() as tmp, patch("src.run.MEETINGS", Path(tmp)), \
+                    patch("src.run.run", side_effect=RuntimeError("stop")) as mock_run, self.assertRaises(RuntimeError):
+                generate_notes(f"Team call{ext}", b"video")
+            self.assertEqual(Path(mock_run.call_args.args[0]).name, f"Team call{ext}")
+
     def test_rejects_unsupported_extension(self):
         with patch("src.run.run") as mock_run, self.assertRaises(ValueError):
-            generate_notes("meeting.mp4", b"video")
+            generate_notes("meeting.txt", b"text")
         mock_run.assert_not_called()
 
 
